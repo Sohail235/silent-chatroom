@@ -1,0 +1,1489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SILENT | Secure Professional Chat</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --black: #000000;
+            --dark-gray: #1a1a1a;
+            --yellow: #ffd700;
+            --yellow-dark: #b39700;
+            --yellow-light: #fff8dc;
+            --white: #ffffff;
+            --light-gray: #e0e0e0;
+            --medium-gray: #888888;
+            --border: #333333;
+            --success: #00ff00;
+        }
+
+        body {
+            background: var(--black);
+            color: var(--white);
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .app-container {
+            display: flex;
+            height: 100vh;
+            position: relative;
+        }
+
+        /* Mobile Menu Button */
+        .mobile-menu-btn {
+            display: none;
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 1001;
+            background: var(--yellow);
+            color: var(--black);
+            border: none;
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            font-size: 18px;
+            cursor: pointer;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 320px;
+            background: var(--dark-gray);
+            border-right: 3px solid var(--yellow);
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.3s ease;
+            z-index: 1000;
+        }
+
+        .logo {
+            padding: 25px;
+            text-align: center;
+            border-bottom: 2px solid var(--border);
+            background: linear-gradient(135deg, var(--dark-gray) 0%, #2a2a2a 100%);
+        }
+
+        .logo h1 {
+            color: var(--yellow);
+            font-size: 28px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            margin-bottom: 5px;
+        }
+
+        .logo p {
+            color: var(--light-gray);
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .user-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 15px;
+        }
+
+        .user-list-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .user-list-title {
+            color: var(--yellow);
+            font-weight: 600;
+            font-size: 16px;
+        }
+
+        .online-count {
+            background: var(--yellow);
+            color: var(--black);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .user-item {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 1px solid transparent;
+        }
+
+        .user-item:hover {
+            background: #2a2a2a;
+            border-color: var(--border);
+        }
+
+        .user-item.active {
+            background: linear-gradient(135deg, #2a2a2a 0%, #333333 100%);
+            border: 1px solid var(--yellow);
+            box-shadow: 0 4px 12px rgba(255, 215, 0, 0.2);
+        }
+
+        .user-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: var(--yellow);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: var(--black);
+            margin-right: 15px;
+            position: relative;
+            border: 2px solid var(--yellow);
+            box-shadow: 0 2px 8px rgba(255, 215, 0, 0.3);
+        }
+
+        .user-avatar img {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .user-info {
+            flex: 1;
+        }
+
+        .user-name {
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 15px;
+            margin-bottom: 4px;
+        }
+
+        .verified-badge {
+            color: var(--yellow);
+            font-size: 14px;
+            background: rgba(255, 215, 0, 0.1);
+            padding: 2px 6px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .user-status {
+            font-size: 13px;
+            color: var(--medium-gray);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .online-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--success);
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+
+        /* Chat Area */
+        .chat-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: #0a0a0a;
+        }
+
+        .chat-header {
+            padding: 20px 25px;
+            border-bottom: 2px solid var(--border);
+            background: linear-gradient(135deg, var(--dark-gray) 0%, #2a2a2a 100%);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .chat-header-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .chat-header-avatar {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: var(--yellow);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: var(--black);
+            border: 2px solid var(--yellow);
+        }
+
+        .chat-header-text h2 {
+            color: var(--yellow);
+            font-size: 18px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .chat-header-text p {
+            color: var(--medium-gray);
+            font-size: 13px;
+        }
+
+        .chat-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .chat-action-btn {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--medium-gray);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .chat-action-btn:hover {
+            border-color: var(--yellow);
+            color: var(--yellow);
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 25px;
+            overflow-y: auto;
+            background: linear-gradient(135deg, #0a0a0a 0%, #111111 100%);
+        }
+
+        .message {
+            margin-bottom: 20px;
+            max-width: 75%;
+            animation: messageSlide 0.3s ease;
+        }
+
+        @keyframes messageSlide {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .message.received {
+            align-self: flex-start;
+        }
+
+        .message.sent {
+            align-self: flex-end;
+            margin-left: auto;
+        }
+
+        .message-sender {
+            font-weight: 700;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            color: var(--yellow);
+        }
+
+        .message-content {
+            background: var(--dark-gray);
+            padding: 15px 20px;
+            border-radius: 20px;
+            border: 1px solid var(--border);
+            line-height: 1.5;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+        }
+
+        .message.sent .message-content {
+            background: linear-gradient(135deg, var(--yellow) 0%, var(--yellow-dark) 100%);
+            color: var(--black);
+            border: 1px solid var(--yellow-dark);
+        }
+
+        .message-time {
+            font-size: 11px;
+            color: var(--medium-gray);
+            margin-top: 6px;
+            text-align: right;
+            font-weight: 500;
+        }
+
+        .chat-input-area {
+            padding: 20px 25px;
+            border-top: 2px solid var(--border);
+            background: linear-gradient(135deg, var(--dark-gray) 0%, #2a2a2a 100%);
+        }
+
+        .chat-input-container {
+            display: flex;
+            gap: 12px;
+            align-items: flex-end;
+        }
+
+        .chat-input {
+            flex: 1;
+            position: relative;
+        }
+
+        .chat-input input {
+            width: 100%;
+            padding: 16px 20px;
+            border: 2px solid var(--border);
+            border-radius: 25px;
+            background: #0a0a0a;
+            color: var(--white);
+            outline: none;
+            font-size: 15px;
+            transition: all 0.3s ease;
+        }
+
+        .chat-input input:focus {
+            border-color: var(--yellow);
+            box-shadow: 0 0 0 3px rgba(255, 215, 0, 0.1);
+        }
+
+        .send-btn {
+            background: linear-gradient(135deg, var(--yellow) 0%, var(--yellow-dark) 100%);
+            color: var(--black);
+            border: none;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(255, 215, 0, 0.3);
+        }
+
+        .send-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(255, 215, 0, 0.4);
+        }
+
+        /* Auth Screen */
+        .auth-container {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background: linear-gradient(135deg, var(--black) 0%, #1a1a1a 100%);
+            padding: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .auth-container::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,215,0,0.1) 0%, transparent 70%);
+            animation: rotate 20s linear infinite;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .auth-box {
+            background: var(--dark-gray);
+            padding: 50px 40px;
+            border-radius: 20px;
+            border: 3px solid var(--yellow);
+            width: 100%;
+            max-width: 450px;
+            position: relative;
+            z-index: 1;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+        }
+
+        .auth-title {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .auth-title h1 {
+            font-size: 32px;
+            margin-bottom: 15px;
+            color: var(--yellow);
+            font-weight: 800;
+            letter-spacing: 1px;
+        }
+
+        .auth-title p {
+            color: var(--light-gray);
+            font-size: 16px;
+            line-height: 1.5;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 10px;
+            color: var(--light-gray);
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 16px 20px;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            background: #0a0a0a;
+            color: var(--white);
+            outline: none;
+            font-size: 15px;
+            transition: all 0.3s ease;
+        }
+
+        .form-control:focus {
+            border-color: var(--yellow);
+            box-shadow: 0 0 0 3px rgba(255, 215, 0, 0.1);
+        }
+
+        .auth-btn {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, var(--yellow) 0%, var(--yellow-dark) 100%);
+            color: var(--black);
+            border: none;
+            border-radius: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 16px;
+            margin-top: 10px;
+            box-shadow: 0 4px 12px rgba(255, 215, 0, 0.3);
+        }
+
+        .auth-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(255, 215, 0, 0.4);
+        }
+
+        .contact-info {
+            background: #0a0a0a;
+            padding: 20px;
+            border-radius: 12px;
+            margin-top: 30px;
+            border: 1px solid var(--border);
+            text-align: center;
+        }
+
+        .contact-info h4 {
+            color: var(--yellow);
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+
+        .contact-info p {
+            color: var(--light-gray);
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        /* Profile Section */
+        .profile-section {
+            padding: 25px;
+            border-top: 2px solid var(--border);
+            background: linear-gradient(135deg, var(--dark-gray) 0%, #2a2a2a 100%);
+        }
+
+        .profile-info {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .profile-avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: var(--yellow);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: var(--black);
+            position: relative;
+            cursor: pointer;
+            overflow: hidden;
+            border: 3px solid var(--yellow);
+            box-shadow: 0 4px 12px rgba(255, 215, 0, 0.3);
+        }
+
+        .profile-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .profile-avatar input {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        .profile-details {
+            flex: 1;
+        }
+
+        .profile-name {
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 16px;
+            margin-bottom: 5px;
+        }
+
+        .profile-status {
+            font-size: 13px;
+            color: var(--medium-gray);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .profile-actions {
+            display: flex;
+            gap: 12px;
+        }
+
+        .profile-btn {
+            padding: 10px 18px;
+            background: transparent;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            color: var(--light-gray);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .profile-btn:hover {
+            border-color: var(--yellow);
+            color: var(--yellow);
+            transform: translateY(-1px);
+        }
+
+        /* Settings Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal-content {
+            background: var(--dark-gray);
+            border-radius: 20px;
+            border: 3px solid var(--yellow);
+            width: 100%;
+            max-width: 500px;
+            padding: 35px;
+            position: relative;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .modal-title {
+            color: var(--yellow);
+            font-size: 22px;
+            font-weight: 700;
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            color: var(--medium-gray);
+            font-size: 24px;
+            cursor: pointer;
+            transition: color 0.3s ease;
+        }
+
+        .close-modal:hover {
+            color: var(--yellow);
+        }
+
+        .avatar-preview {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: var(--yellow);
+            margin: 0 auto 25px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: var(--black);
+            font-size: 28px;
+            overflow: hidden;
+            border: 3px solid var(--yellow);
+            box-shadow: 0 4px 12px rgba(255, 215, 0, 0.3);
+        }
+
+        .avatar-preview img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1024px) {
+            .sidebar {
+                width: 280px;
+            }
+            
+            .message {
+                max-width: 80%;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .mobile-menu-btn {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+
+            .sidebar {
+                position: fixed;
+                left: 0;
+                top: 0;
+                height: 100%;
+                transform: translateX(-100%);
+            }
+
+            .sidebar.active {
+                transform: translateX(0);
+            }
+
+            .app-container {
+                flex-direction: column;
+            }
+
+            .chat-area {
+                width: 100%;
+            }
+
+            .message {
+                max-width: 90%;
+            }
+
+            .auth-box {
+                padding: 40px 30px;
+            }
+
+            .profile-actions {
+                flex-direction: column;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .chat-header {
+                padding: 15px 20px;
+            }
+
+            .chat-messages {
+                padding: 20px;
+            }
+
+            .chat-input-area {
+                padding: 15px 20px;
+            }
+
+            .auth-box {
+                padding: 30px 20px;
+            }
+
+            .auth-title h1 {
+                font-size: 28px;
+            }
+
+            .modal-content {
+                padding: 25px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Mobile Menu Button -->
+    <button class="mobile-menu-btn" id="mobileMenuBtn">
+        <i class="fas fa-bars"></i>
+    </button>
+
+    <!-- Authentication Screen -->
+    <div class="auth-container" id="authScreen">
+        <div class="auth-box">
+            <div class="auth-title">
+                <h1>SILENT</h1>
+                <p>Professional Secure Chat Platform</p>
+            </div>
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="username">Username</label>
+                    <input type="text" id="username" class="form-control" placeholder="Enter your username" required>
+                </div>
+                <div class="form-group">
+                    <label for="password">Password (For Silent Official only)</label>
+                    <input type="password" id="password" class="form-control" placeholder="Enter password for verification">
+                </div>
+                <button type="submit" class="auth-btn">Enter Chat Platform</button>
+            </form>
+            <div class="contact-info">
+                <h4>Contact Platform Owner</h4>
+                <p>For any technical issues or assistance, contact: <strong>+923281262584</strong></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main App -->
+    <div class="app-container" id="appContainer" style="display: none;">
+        <!-- Sidebar -->
+        <div class="sidebar" id="sidebar">
+            <div class="logo">
+                <h1>SILENT</h1>
+                <p>Professional Chat Platform</p>
+            </div>
+            
+            <div class="user-list">
+                <div class="user-list-header">
+                    <div class="user-list-title">ACTIVE USERS</div>
+                    <div class="online-count" id="onlineCount">0 Online</div>
+                </div>
+                
+                <div class="user-item active" data-user-id="global">
+                    <div class="user-avatar" style="background: #444;">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <div class="user-info">
+                        <div class="user-name">
+                            Global Chat Room
+                            <span class="verified-badge">
+                                <i class="fas fa-shield-alt"></i> Verified
+                            </span>
+                        </div>
+                        <div class="user-status">
+                            <span class="online-dot"></span> Public group discussion
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="userListContainer">
+                    <!-- Users will be populated here -->
+                </div>
+            </div>
+            
+            <div class="profile-section">
+                <div class="profile-info">
+                    <div class="profile-avatar" id="profileAvatar">
+                        <span id="avatarText">U</span>
+                        <input type="file" id="avatarUpload" accept="image/*">
+                    </div>
+                    <div class="profile-details">
+                        <div class="profile-name" id="profileName">
+                            User
+                            <span class="verified-badge" id="verifiedBadge" style="display: none;">
+                                <i class="fas fa-check-circle"></i> Verified
+                            </span>
+                        </div>
+                        <div class="profile-status">
+                            <span class="online-dot"></span> Online & Active
+                        </div>
+                    </div>
+                </div>
+                <div class="profile-actions">
+                    <button class="profile-btn" id="settingsBtn">
+                        <i class="fas fa-cog"></i> Profile Settings
+                    </button>
+                    <button class="profile-btn" id="logoutBtn">
+                        <i class="fas fa-sign-out-alt"></i> Sign Out
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Chat Area -->
+        <div class="chat-area">
+            <div class="chat-header">
+                <div class="chat-header-info">
+                    <div class="chat-header-avatar" id="chatHeaderAvatar">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <div class="chat-header-text">
+                        <h2 id="chatTitle">
+                            Global Chat Room
+                            <span class="verified-badge">
+                                <i class="fas fa-shield-alt"></i>
+                            </span>
+                        </h2>
+                        <p id="chatSubtitle">Public discussion with all verified users</p>
+                    </div>
+                </div>
+                <div class="chat-actions">
+                    <button class="chat-action-btn" title="Search messages">
+                        <i class="fas fa-search"></i>
+                    </button>
+                    <button class="chat-action-btn" title="Chat information">
+                        <i class="fas fa-info-circle"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <div class="chat-messages" id="chatMessages">
+                <!-- Messages will be populated here -->
+            </div>
+            
+            <div class="chat-input-area">
+                <div class="chat-input-container">
+                    <div class="chat-input">
+                        <input type="text" id="messageInput" placeholder="Type your professional message...">
+                    </div>
+                    <button class="send-btn" id="sendMessage">
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div class="modal" id="settingsModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Profile Settings</h3>
+                <button class="close-modal" id="closeModal">&times;</button>
+            </div>
+            
+            <div class="form-group">
+                <label>Professional Profile Picture</label>
+                <div class="avatar-preview" id="avatarPreview">
+                    <span id="previewText">U</span>
+                </div>
+                <input type="file" id="avatarChange" class="form-control" accept="image/*">
+            </div>
+            
+            <div class="form-group">
+                <label for="displayName">Display Name</label>
+                <input type="text" id="displayName" class="form-control" placeholder="Enter your professional display name">
+            </div>
+            
+            <button class="auth-btn" id="saveSettings">Save Professional Settings</button>
+            
+            <div class="contact-info" style="margin-top: 25px;">
+                <h4>Platform Support</h4>
+                <p>For technical support, verification requests, or platform issues:</p>
+                <p><strong>+923281262584</strong></p>
+                <p style="margin-top: 8px; font-size: 13px;">All users are verified professionals</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Enhanced Data Storage with verified users
+        class DataStorage {
+            constructor() {
+                this.loadData();
+            }
+
+            loadData() {
+                this.users = JSON.parse(localStorage.getItem('silent_users')) || {};
+                this.messages = JSON.parse(localStorage.getItem('silent_messages')) || [];
+                this.currentUser = JSON.parse(localStorage.getItem('silent_current_user')) || null;
+                
+                if (Object.keys(this.users).length === 0) {
+                    this.initializeProfessionalData();
+                }
+            }
+
+            initializeProfessionalData() {
+                // All users are verified professionals
+                const professionalUsers = [
+                    { 
+                        id: 'user_1', 
+                        username: 'TechGuru', 
+                        displayName: 'Alex Chen - Tech Lead', 
+                        avatar: null, 
+                        isVerified: true,
+                        profession: 'Technology Consultant'
+                    },
+                    { 
+                        id: 'user_2', 
+                        username: 'CodeMaster', 
+                        displayName: 'Sarah Johnson', 
+                        avatar: null, 
+                        isVerified: true,
+                        profession: 'Senior Developer'
+                    },
+                    { 
+                        id: 'user_3', 
+                        username: 'SecurityPro', 
+                        displayName: 'Mike Rodriguez', 
+                        avatar: null, 
+                        isVerified: true,
+                        profession: 'Security Analyst'
+                    },
+                    { 
+                        id: 'user_4', 
+                        username: 'DataExpert', 
+                        displayName: 'Dr. Emily Watson', 
+                        avatar: null, 
+                        isVerified: true,
+                        profession: 'Data Scientist'
+                    },
+                    { 
+                        id: 'user_5', 
+                        username: 'DesignLeader', 
+                        displayName: 'Lisa Park', 
+                        avatar: null, 
+                        isVerified: true,
+                        profession: 'UX Director'
+                    }
+                ];
+
+                professionalUsers.forEach(user => {
+                    this.users[user.id] = user;
+                });
+
+                // Professional sample messages
+                const professionalMessages = [
+                    { 
+                        id: 'msg_1', 
+                        senderId: 'user_1', 
+                        content: 'Welcome to SILENT professional chat platform. All users here are verified professionals.', 
+                        timestamp: new Date(Date.now() - 3600000).toISOString(), 
+                        isGlobal: true 
+                    },
+                    { 
+                        id: 'msg_2', 
+                        senderId: 'user_4', 
+                        content: 'Looking forward to productive discussions with fellow professionals.', 
+                        timestamp: new Date(Date.now() - 1800000).toISOString(), 
+                        isGlobal: true 
+                    },
+                    { 
+                        id: 'msg_3', 
+                        senderId: 'user_2', 
+                        content: 'The verification system ensures a professional environment for all users.', 
+                        timestamp: new Date(Date.now() - 600000).toISOString(), 
+                        isGlobal: true 
+                    }
+                ];
+
+                this.messages = professionalMessages;
+                this.saveAllData();
+            }
+
+            saveAllData() {
+                localStorage.setItem('silent_users', JSON.stringify(this.users));
+                localStorage.setItem('silent_messages', JSON.stringify(this.messages));
+                if (this.currentUser) {
+                    localStorage.setItem('silent_current_user', JSON.stringify(this.currentUser));
+                }
+            }
+
+            addUser(username, password = '') {
+                const userId = 'user_' + Date.now();
+                // All users are verified in this professional platform
+                const user = {
+                    id: userId,
+                    username: username,
+                    displayName: username,
+                    avatar: null,
+                    isVerified: true, // All users get verified status
+                    profession: 'Professional Member',
+                    lastSeen: new Date().toISOString()
+                };
+                
+                this.users[userId] = user;
+                this.saveAllData();
+                return user;
+            }
+
+            getUserByUsername(username) {
+                return Object.values(this.users).find(user => user.username === username);
+            }
+
+            updateUser(userId, updates) {
+                if (this.users[userId]) {
+                    this.users[userId] = { ...this.users[userId], ...updates };
+                    this.saveAllData();
+                }
+            }
+
+            addMessage(senderId, content, isGlobal = true, recipientId = null) {
+                const message = {
+                    id: 'msg_' + Date.now(),
+                    senderId: senderId,
+                    content: content,
+                    timestamp: new Date().toISOString(),
+                    isGlobal: isGlobal,
+                    recipientId: recipientId
+                };
+                
+                this.messages.push(message);
+                this.saveAllData();
+                return message;
+            }
+
+            getGlobalMessages() {
+                return this.messages.filter(msg => msg.isGlobal).sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp));
+            }
+
+            getPrivateMessages(user1Id, user2Id) {
+                return this.messages.filter(msg => 
+                    !msg.isGlobal && 
+                    ((msg.senderId === user1Id && msg.recipientId === user2Id) || 
+                     (msg.senderId === user2Id && msg.recipientId === user1Id))
+                ).sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp));
+            }
+        }
+
+        // Enhanced Professional App Controller
+        class AppController {
+            constructor() {
+                this.storage = new DataStorage();
+                this.currentChat = { type: 'global', userId: null };
+                this.init();
+            }
+
+            init() {
+                this.setupEventListeners();
+                
+                if (this.storage.currentUser) {
+                    this.showApp();
+                } else {
+                    this.showAuth();
+                }
+            }
+
+            setupEventListeners() {
+                // Mobile menu
+                document.getElementById('mobileMenuBtn').addEventListener('click', () => {
+                    this.toggleMobileMenu();
+                });
+
+                // Auth form
+                document.getElementById('loginForm').addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    this.handleLogin();
+                });
+
+                // Message sending
+                document.getElementById('sendMessage').addEventListener('click', () => {
+                    this.sendMessage();
+                });
+
+                document.getElementById('messageInput').addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') {
+                        this.sendMessage();
+                    }
+                });
+
+                // Avatar upload
+                document.getElementById('avatarUpload').addEventListener('change', (e) => {
+                    this.handleAvatarUpload(e.target.files[0]);
+                });
+
+                document.getElementById('avatarChange').addEventListener('change', (e) => {
+                    this.handleAvatarChange(e.target.files[0]);
+                });
+
+                // Settings
+                document.getElementById('settingsBtn').addEventListener('click', () => {
+                    this.openSettings();
+                });
+
+                document.getElementById('closeModal').addEventListener('click', () => {
+                    this.closeSettings();
+                });
+
+                document.getElementById('saveSettings').addEventListener('click', () => {
+                    this.saveSettings();
+                });
+
+                // Logout
+                document.getElementById('logoutBtn').addEventListener('click', () => {
+                    this.handleLogout();
+                });
+
+                // Close modal when clicking outside
+                document.getElementById('settingsModal').addEventListener('click', (e) => {
+                    if (e.target === document.getElementById('settingsModal')) {
+                        this.closeSettings();
+                    }
+                });
+            }
+
+            toggleMobileMenu() {
+                document.getElementById('sidebar').classList.toggle('active');
+            }
+
+            handleLogin() {
+                const username = document.getElementById('username').value.trim();
+                const password = document.getElementById('password').value;
+
+                if (!username) {
+                    alert('Please enter a professional username');
+                    return;
+                }
+
+                let user = this.storage.getUserByUsername(username);
+                
+                // Check if it's the owner account
+                if (username === 'Silent Official') {
+                    if (password !== 'silenttech32#') {
+                        alert('Invalid administrator password');
+                        return;
+                    }
+                    
+                    if (!user) {
+                        user = this.storage.addUser(username, password);
+                    }
+                    // Owner gets special verification
+                    user.isVerified = true;
+                    user.profession = 'Platform Administrator';
+                } else {
+                    // Regular user - all are verified professionals
+                    if (!user) {
+                        user = this.storage.addUser(username);
+                    }
+                }
+
+                this.storage.currentUser = user;
+                this.storage.saveAllData();
+                this.showApp();
+            }
+
+            showApp() {
+                document.getElementById('authScreen').style.display = 'none';
+                document.getElementById('appContainer').style.display = 'flex';
+                this.loadUserData();
+                this.loadUsers();
+                this.loadMessages();
+            }
+
+            showAuth() {
+                document.getElementById('authScreen').style.display = 'flex';
+                document.getElementById('appContainer').style.display = 'none';
+            }
+
+            loadUserData() {
+                const user = this.storage.currentUser;
+                
+                // Update profile with professional styling
+                document.getElementById('profileName').innerHTML = `
+                    ${user.displayName || user.username}
+                    <span class="verified-badge" style="display: ${user.isVerified ? 'flex' : 'none'}">
+                        <i class="fas fa-check-circle"></i> Verified Professional
+                    </span>
+                `;
+                
+                document.getElementById('avatarText').textContent = (user.displayName || user.username).charAt(0).toUpperCase();
+                
+                // Update avatar if exists
+                if (user.avatar) {
+                    document.getElementById('avatarText').style.display = 'none';
+                    const avatarImg = document.createElement('img');
+                    avatarImg.src = user.avatar;
+                    avatarImg.alt = 'Professional Avatar';
+                    document.getElementById('profileAvatar').appendChild(avatarImg);
+                }
+            }
+
+            loadUsers() {
+                const users = Object.values(this.storage.users);
+                const userListContainer = document.getElementById('userListContainer');
+                const onlineCount = users.filter(user => user.id !== this.storage.currentUser.id).length + 1;
+                
+                document.getElementById('onlineCount').textContent = `${onlineCount} Online`;
+                userListContainer.innerHTML = '';
+                
+                users.forEach(user => {
+                    if (user.id !== this.storage.currentUser.id) {
+                        const userItem = document.createElement('div');
+                        userItem.className = 'user-item';
+                        userItem.dataset.userId = user.id;
+                        
+                        const avatarContent = user.avatar ? 
+                            `<img src="${user.avatar}" alt="Professional Avatar">` : 
+                            (user.displayName || user.username).charAt(0).toUpperCase();
+                        
+                        userItem.innerHTML = `
+                            <div class="user-avatar">
+                                ${avatarContent}
+                            </div>
+                            <div class="user-info">
+                                <div class="user-name">
+                                    ${user.displayName || user.username}
+                                    <span class="verified-badge">
+                                        <i class="fas fa-check-circle"></i> Verified
+                                    </span>
+                                </div>
+                                <div class="user-status">
+                                    <span class="online-dot"></span> ${user.profession || 'Professional Member'}
+                                </div>
+                            </div>
+                        `;
+                        
+                        userItem.addEventListener('click', () => {
+                            document.querySelectorAll('.user-item').forEach(item => {
+                                item.classList.remove('active');
+                            });
+                            userItem.classList.add('active');
+                            this.switchToPrivateChat(user.id);
+                            
+                            // Close mobile menu on selection
+                            if (window.innerWidth <= 768) {
+                                this.toggleMobileMenu();
+                            }
+                        });
+                        
+                        userListContainer.appendChild(userItem);
+                    }
+                });
+
+                // Add click event for global chat
+                document.querySelector('[data-user-id="global"]').addEventListener('click', () => {
+                    this.switchToGlobalChat();
+                    if (window.innerWidth <= 768) {
+                        this.toggleMobileMenu();
+                    }
+                });
+            }
+
+            switchToGlobalChat() {
+                this.currentChat = { type: 'global', userId: null };
+                document.getElementById('chatTitle').innerHTML = `
+                    Global Chat Room
+                    <span class="verified-badge">
+                        <i class="fas fa-shield-alt"></i>
+                    </span>
+                `;
+                document.getElementById('chatSubtitle').textContent = 'Professional discussion with all verified users';
+                document.getElementById('chatHeaderAvatar').innerHTML = '<i class="fas fa-users"></i>';
+                this.loadMessages();
+            }
+
+            switchToPrivateChat(userId) {
+                this.currentChat = { type: 'private', userId: userId };
+                const user = this.storage.users[userId];
+                document.getElementById('chatTitle').innerHTML = `
+                    ${user.displayName || user.username}
+                    <span class="verified-badge">
+                        <i class="fas fa-check-circle"></i>
+                    </span>
+                `;
+                document.getElementById('chatSubtitle').textContent = user.profession || 'Professional Member';
+                document.getElementById('chatHeaderAvatar').innerHTML = user.avatar ? 
+                    `<img src="${user.avatar}" style="width: 100%; height: 100%; border-radius: 50%; object-fit: cover;">` :
+                    (user.displayName || user.username).charAt(0).toUpperCase();
+                this.loadMessages();
+            }
+
+            loadMessages() {
+                const chatMessages = document.getElementById('chatMessages');
+                chatMessages.innerHTML = '';
+
+                let messages = [];
+                if (this.currentChat.type === 'global') {
+                    messages = this.storage.getGlobalMessages();
+                } else {
+                    messages = this.storage.getPrivateMessages(this.storage.currentUser.id, this.currentChat.userId);
+                }
+
+                if (messages.length === 0) {
+                    const emptyMsg = document.createElement('div');
+                    emptyMsg.style.textAlign = 'center';
+                    emptyMsg.style.padding = '60px 40px';
+                    emptyMsg.style.color = '#888';
+                    emptyMsg.innerHTML = `
+                        <i class="fas fa-comments" style="font-size: 48px; margin-bottom: 20px; opacity: 0.5;"></i>
+                        <h3 style="margin-bottom: 15px; color: var(--yellow);">Professional Chat</h3>
+                        <p>Start a professional conversation with verified users</p>
+                    `;
+                    chatMessages.appendChild(emptyMsg);
+                } else {
+                    messages.forEach(message => {
+                        const sender = this.storage.users[message.senderId];
+                        if (sender) {
+                            const messageElement = document.createElement('div');
+                            messageElement.className = `message ${message.senderId === this.storage.currentUser.id ? 'sent' : 'received'}`;
+                            messageElement.innerHTML = `
+                                <div class="message-sender">
+                                    ${sender.displayName || sender.username}
+                                    <span class="verified-badge" style="font-size: 12px; padding: 1px 6px;">
+                                        <i class="fas fa-check-circle"></i>
+                                    </span>
+                                </div>
+                                <div class="message-content">${message.content}</div>
+                                <div class="message-time">${new Date(message.timestamp).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</div>
+                            `;
+                            chatMessages.appendChild(messageElement);
+                        }
+                    });
+                }
+                
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }
+
+            sendMessage() {
+                const input = document.getElementById('messageInput');
+                const content = input.value.trim();
+                
+                if (!content) return;
+
+                if (this.currentChat.type === 'global') {
+                    this.storage.addMessage(this.storage.currentUser.id, content, true);
+                } else {
+                    this.storage.addMessage(this.storage.currentUser.id, content, false, this.currentChat.userId);
+                }
+                
+                input.value = '';
+                this.loadMessages();
+            }
+
+            handleAvatarUpload(file) {
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        const avatarUrl = e.target.result;
+                        this.storage.updateUser(this.storage.currentUser.id, { avatar: avatarUrl });
+                        this.storage.currentUser.avatar = avatarUrl;
+                        this.storage.saveAllData();
+                        this.loadUserData();
+                        this.loadUsers();
+                    };
+                    reader.readAsDataURL(file);
+                }
+            }
+
+            handleAvatarChange(file) {
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        const avatarUrl = e.target.result;
+                        document.getElementById('previewText').style.display = 'none';
+                        document.getElementById('avatarPreview').innerHTML = `<img src="${avatarUrl}" alt="Professional Avatar Preview">`;
+                    };
+                    reader.readAsDataURL(file);
+                }
+            }
+
+            openSettings() {
+                document.getElementById('settingsModal').style.display = 'flex';
+                document.getElementById('displayName').value = this.storage.currentUser.displayName || this.storage.currentUser.username;
+                
+                // Reset avatar preview
+                const avatarPreview = document.getElementById('avatarPreview');
+                if (this.storage.currentUser.avatar) {
+                    avatarPreview.innerHTML = `<img src="${this.storage.currentUser.avatar}" alt="Professional Avatar Preview">`;
+                } else {
+                    avatarPreview.innerHTML = `<span id="previewText">${(this.storage.currentUser.displayName || this.storage.currentUser.username).charAt(0).toUpperCase()}</span>`;
+                }
+            }
+
+            closeSettings() {
+                document.getElementById('settingsModal').style.display = 'none';
+            }
+
+            saveSettings() {
+                const displayName = document.getElementById('displayName').value.trim();
+                const avatarFile = document.getElementById('avatarChange').files[0];
+                
+                if (displayName) {
+                    this.storage.updateUser(this.storage.currentUser.id, { displayName: displayName });
+                    this.storage.currentUser.displayName = displayName;
+                }
+                
+                if (avatarFile) {
+                    this.handleAvatarUpload(avatarFile);
+                }
+                
+                this.storage.saveAllData();
+                this.loadUserData();
+                this.loadUsers();
+                this.closeSettings();
+                
+                alert('Professional settings updated successfully!');
+            }
+
+            handleLogout() {
+                this.storage.currentUser = null;
+                this.storage.saveAllData();
+                this.showAuth();
+            }
+        }
+
+        // Initialize the professional app
+        const app = new AppController();
+    </script>
+</body>
+</html>
