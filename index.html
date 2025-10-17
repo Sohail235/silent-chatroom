@@ -946,124 +946,148 @@
         </div>
     </div>
 
+    <script type="module">
+        // Import Firebase - Note: For compat mode, use script tags below
+    </script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
     <script>
-        // Enhanced Data Storage with verified users
+        // TODO: Replace with your actual Firebase project configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+            authDomain: "your-project.firebaseapp.com",
+            databaseURL: "https://your-project-default-rtdb.firebaseio.com",
+            projectId: "your-project",
+            storageBucket: "your-project.appspot.com",
+            messagingSenderId: "123456789",
+            appId: "1:123456789:web:abcdef123456"
+        };
+
+        // Initialize Firebase
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.database();
+
+        // Enhanced Data Storage with Firebase Realtime Database
         class DataStorage {
             constructor() {
-                this.loadData();
+                this.db = db;
+                this.usersRef = this.db.ref('users');
+                this.globalMessagesRef = this.db.ref('global_messages');
+                this.users = {};
+                this.currentUserId = null;
+                this.onUsersUpdate = () => {};
+                this.initializeData();
+                this.setupUsersListener();
             }
 
-            loadData() {
-                this.users = JSON.parse(localStorage.getItem('silent_users')) || {};
-                this.messages = JSON.parse(localStorage.getItem('silent_messages')) || [];
-                this.currentUser = JSON.parse(localStorage.getItem('silent_current_user')) || null;
-                
-                if (Object.keys(this.users).length === 0) {
-                    this.initializeProfessionalData();
-                }
-            }
+            initializeData() {
+                this.usersRef.once('value', (snapshot) => {
+                    if (snapshot.numChildren() === 0) {
+                        // Professional sample users
+                        const professionalUsers = [
+                            { 
+                                id: 'user_1', 
+                                username: 'TechGuru', 
+                                displayName: 'Alex Chen - Tech Lead', 
+                                avatar: null, 
+                                isVerified: true,
+                                profession: 'Technology Consultant',
+                                lastSeen: new Date().toISOString()
+                            },
+                            { 
+                                id: 'user_2', 
+                                username: 'CodeMaster', 
+                                displayName: 'Sarah Johnson', 
+                                avatar: null, 
+                                isVerified: true,
+                                profession: 'Senior Developer',
+                                lastSeen: new Date().toISOString()
+                            },
+                            { 
+                                id: 'user_3', 
+                                username: 'SecurityPro', 
+                                displayName: 'Mike Rodriguez', 
+                                avatar: null, 
+                                isVerified: true,
+                                profession: 'Security Analyst',
+                                lastSeen: new Date().toISOString()
+                            },
+                            { 
+                                id: 'user_4', 
+                                username: 'DataExpert', 
+                                displayName: 'Dr. Emily Watson', 
+                                avatar: null, 
+                                isVerified: true,
+                                profession: 'Data Scientist',
+                                lastSeen: new Date().toISOString()
+                            },
+                            { 
+                                id: 'user_5', 
+                                username: 'DesignLeader', 
+                                displayName: 'Lisa Park', 
+                                avatar: null, 
+                                isVerified: true,
+                                profession: 'UX Director',
+                                lastSeen: new Date().toISOString()
+                            }
+                        ];
 
-            initializeProfessionalData() {
-                // All users are verified professionals
-                const professionalUsers = [
-                    { 
-                        id: 'user_1', 
-                        username: 'TechGuru', 
-                        displayName: 'Alex Chen - Tech Lead', 
-                        avatar: null, 
-                        isVerified: true,
-                        profession: 'Technology Consultant'
-                    },
-                    { 
-                        id: 'user_2', 
-                        username: 'CodeMaster', 
-                        displayName: 'Sarah Johnson', 
-                        avatar: null, 
-                        isVerified: true,
-                        profession: 'Senior Developer'
-                    },
-                    { 
-                        id: 'user_3', 
-                        username: 'SecurityPro', 
-                        displayName: 'Mike Rodriguez', 
-                        avatar: null, 
-                        isVerified: true,
-                        profession: 'Security Analyst'
-                    },
-                    { 
-                        id: 'user_4', 
-                        username: 'DataExpert', 
-                        displayName: 'Dr. Emily Watson', 
-                        avatar: null, 
-                        isVerified: true,
-                        profession: 'Data Scientist'
-                    },
-                    { 
-                        id: 'user_5', 
-                        username: 'DesignLeader', 
-                        displayName: 'Lisa Park', 
-                        avatar: null, 
-                        isVerified: true,
-                        profession: 'UX Director'
+                        professionalUsers.forEach(user => {
+                            this.usersRef.child(user.id).set(user);
+                        });
+
+                        // Professional sample messages
+                        const professionalMessages = [
+                            { 
+                                id: 'msg_1', 
+                                senderId: 'user_1', 
+                                content: 'Welcome to SILENT professional chat platform. All users here are verified professionals.', 
+                                timestamp: new Date(Date.now() - 3600000).toISOString(), 
+                                isGlobal: true 
+                            },
+                            { 
+                                id: 'msg_2', 
+                                senderId: 'user_4', 
+                                content: 'Looking forward to productive discussions with fellow professionals.', 
+                                timestamp: new Date(Date.now() - 1800000).toISOString(), 
+                                isGlobal: true 
+                            },
+                            { 
+                                id: 'msg_3', 
+                                senderId: 'user_2', 
+                                content: 'The verification system ensures a professional environment for all users.', 
+                                timestamp: new Date(Date.now() - 600000).toISOString(), 
+                                isGlobal: true 
+                            }
+                        ];
+
+                        professionalMessages.forEach(msg => {
+                            this.globalMessagesRef.push(msg);
+                        });
                     }
-                ];
-
-                professionalUsers.forEach(user => {
-                    this.users[user.id] = user;
                 });
-
-                // Professional sample messages
-                const professionalMessages = [
-                    { 
-                        id: 'msg_1', 
-                        senderId: 'user_1', 
-                        content: 'Welcome to SILENT professional chat platform. All users here are verified professionals.', 
-                        timestamp: new Date(Date.now() - 3600000).toISOString(), 
-                        isGlobal: true 
-                    },
-                    { 
-                        id: 'msg_2', 
-                        senderId: 'user_4', 
-                        content: 'Looking forward to productive discussions with fellow professionals.', 
-                        timestamp: new Date(Date.now() - 1800000).toISOString(), 
-                        isGlobal: true 
-                    },
-                    { 
-                        id: 'msg_3', 
-                        senderId: 'user_2', 
-                        content: 'The verification system ensures a professional environment for all users.', 
-                        timestamp: new Date(Date.now() - 600000).toISOString(), 
-                        isGlobal: true 
-                    }
-                ];
-
-                this.messages = professionalMessages;
-                this.saveAllData();
             }
 
-            saveAllData() {
-                localStorage.setItem('silent_users', JSON.stringify(this.users));
-                localStorage.setItem('silent_messages', JSON.stringify(this.messages));
-                if (this.currentUser) {
-                    localStorage.setItem('silent_current_user', JSON.stringify(this.currentUser));
-                }
+            setupUsersListener() {
+                this.usersRef.on('value', (snapshot) => {
+                    this.users = snapshot.val() || {};
+                    this.onUsersUpdate();
+                });
             }
 
-            addUser(username, password = '') {
+            addUser(username) {
                 const userId = 'user_' + Date.now();
-                // All users are verified in this professional platform
                 const user = {
                     id: userId,
                     username: username,
                     displayName: username,
                     avatar: null,
-                    isVerified: true, // All users get verified status
+                    isVerified: true,
                     profession: 'Professional Member',
                     lastSeen: new Date().toISOString()
                 };
                 
-                this.users[userId] = user;
-                this.saveAllData();
+                this.usersRef.child(userId).set(user);
                 return user;
             }
 
@@ -1073,12 +1097,19 @@
 
             updateUser(userId, updates) {
                 if (this.users[userId]) {
-                    this.users[userId] = { ...this.users[userId], ...updates };
-                    this.saveAllData();
+                    this.usersRef.child(userId).update(updates);
                 }
             }
 
             addMessage(senderId, content, isGlobal = true, recipientId = null) {
+                let ref;
+                if (isGlobal) {
+                    ref = this.globalMessagesRef;
+                } else {
+                    const ids = [senderId, recipientId].sort();
+                    const key = `${ids[0]}_${ids[1]}`;
+                    ref = this.db.ref(`private_messages/${key}`);
+                }
                 const message = {
                     id: 'msg_' + Date.now(),
                     senderId: senderId,
@@ -1088,21 +1119,8 @@
                     recipientId: recipientId
                 };
                 
-                this.messages.push(message);
-                this.saveAllData();
+                ref.push(message);
                 return message;
-            }
-
-            getGlobalMessages() {
-                return this.messages.filter(msg => msg.isGlobal).sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp));
-            }
-
-            getPrivateMessages(user1Id, user2Id) {
-                return this.messages.filter(msg => 
-                    !msg.isGlobal && 
-                    ((msg.senderId === user1Id && msg.recipientId === user2Id) || 
-                     (msg.senderId === user2Id && msg.recipientId === user1Id))
-                ).sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp));
             }
         }
 
@@ -1110,18 +1128,17 @@
         class AppController {
             constructor() {
                 this.storage = new DataStorage();
+                this.storage.onUsersUpdate = () => this.loadUsers();
                 this.currentChat = { type: 'global', userId: null };
+                this.messageListener = null;
+                this.currentRef = null;
                 this.init();
             }
 
             init() {
                 this.setupEventListeners();
                 
-                if (this.storage.currentUser) {
-                    this.showApp();
-                } else {
-                    this.showAuth();
-                }
+                this.showAuth();
             }
 
             setupEventListeners() {
@@ -1132,8 +1149,7 @@
 
                 // Auth form
                 document.getElementById('loginForm').addEventListener('submit', (e) => {
-                    e.preventDefault();
-                    this.handleLogin();
+                    this.handleLogin(e);
                 });
 
                 // Message sending
@@ -1186,7 +1202,8 @@
                 document.getElementById('sidebar').classList.toggle('active');
             }
 
-            handleLogin() {
+            handleLogin(e) {
+                e.preventDefault();
                 const username = document.getElementById('username').value.trim();
                 const password = document.getElementById('password').value;
 
@@ -1195,39 +1212,40 @@
                     return;
                 }
 
-                let user = this.storage.getUserByUsername(username);
-                
-                // Check if it's the owner account
-                if (username === 'Silent Official') {
-                    if (password !== 'silenttech32#') {
-                        alert('Invalid administrator password');
-                        return;
-                    }
-                    
-                    if (!user) {
-                        user = this.storage.addUser(username, password);
-                    }
-                    // Owner gets special verification
-                    user.isVerified = true;
-                    user.profession = 'Platform Administrator';
-                } else {
-                    // Regular user - all are verified professionals
-                    if (!user) {
+                this.storage.usersRef.orderByChild('username').equalTo(username).once('value').then((snapshot) => {
+                    let userData = snapshot.val();
+                    let user;
+                    if (userData) {
+                        user = Object.values(userData)[0];
+                    } else {
                         user = this.storage.addUser(username);
                     }
-                }
 
-                this.storage.currentUser = user;
-                this.storage.saveAllData();
-                this.showApp();
+                    // Check if it's the owner account
+                    if (username === 'Silent Official') {
+                        if (password !== 'silenttech32#') {
+                            alert('Invalid administrator password');
+                            return;
+                        }
+                        // Owner gets special verification
+                        this.storage.updateUser(user.id, { profession: 'Platform Administrator' });
+                    }
+
+                    this.storage.currentUserId = user.id;
+                    this.showApp();
+                    this.loadUserData();
+                    document.getElementById('username').value = '';
+                    document.getElementById('password').value = '';
+                }).catch((err) => {
+                    alert('Login error: ' + err.message);
+                });
             }
 
             showApp() {
                 document.getElementById('authScreen').style.display = 'none';
                 document.getElementById('appContainer').style.display = 'flex';
-                this.loadUserData();
                 this.loadUsers();
-                this.loadMessages();
+                this.switchToGlobalChat();
             }
 
             showAuth() {
@@ -1236,7 +1254,9 @@
             }
 
             loadUserData() {
-                const user = this.storage.currentUser;
+                const userId = this.storage.currentUserId;
+                const user = this.storage.users[userId];
+                if (!user) return;
                 
                 // Update profile with professional styling
                 document.getElementById('profileName').innerHTML = `
@@ -1246,28 +1266,34 @@
                     </span>
                 `;
                 
-                document.getElementById('avatarText').textContent = (user.displayName || user.username).charAt(0).toUpperCase();
+                const avatarText = document.getElementById('avatarText');
+                avatarText.textContent = (user.displayName || user.username).charAt(0).toUpperCase();
                 
                 // Update avatar if exists
+                const profileAvatar = document.getElementById('profileAvatar');
+                profileAvatar.querySelectorAll('img').forEach(img => img.remove());
                 if (user.avatar) {
-                    document.getElementById('avatarText').style.display = 'none';
+                    avatarText.style.display = 'none';
                     const avatarImg = document.createElement('img');
                     avatarImg.src = user.avatar;
                     avatarImg.alt = 'Professional Avatar';
-                    document.getElementById('profileAvatar').appendChild(avatarImg);
+                    profileAvatar.appendChild(avatarImg);
+                } else {
+                    avatarText.style.display = 'flex';
                 }
             }
 
             loadUsers() {
                 const users = Object.values(this.storage.users);
+                const currentUserId = this.storage.currentUserId;
                 const userListContainer = document.getElementById('userListContainer');
-                const onlineCount = users.filter(user => user.id !== this.storage.currentUser.id).length + 1;
+                const onlineCount = users.length;
                 
                 document.getElementById('onlineCount').textContent = `${onlineCount} Online`;
                 userListContainer.innerHTML = '';
                 
                 users.forEach(user => {
-                    if (user.id !== this.storage.currentUser.id) {
+                    if (user.id !== currentUserId) {
                         const userItem = document.createElement('div');
                         userItem.className = 'user-item';
                         userItem.dataset.userId = user.id;
@@ -1321,6 +1347,15 @@
 
             switchToGlobalChat() {
                 this.currentChat = { type: 'global', userId: null };
+                if (this.messageListener) {
+                    this.messageListener.off();
+                }
+                this.currentRef = this.storage.globalMessagesRef;
+                this.messageListener = this.currentRef.on('value', (snapshot) => {
+                    const data = snapshot.val() || {};
+                    const messages = Object.values(data).sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp));
+                    this.renderMessages(messages);
+                });
                 document.getElementById('chatTitle').innerHTML = `
                     Global Chat Room
                     <span class="verified-badge">
@@ -1329,35 +1364,49 @@
                 `;
                 document.getElementById('chatSubtitle').textContent = 'Professional discussion with all verified users';
                 document.getElementById('chatHeaderAvatar').innerHTML = '<i class="fas fa-users"></i>';
-                this.loadMessages();
+                document.querySelectorAll('.user-item').forEach(item => {
+                    item.classList.remove('active');
+                });
+                document.querySelector('[data-user-id="global"]').classList.add('active');
             }
 
             switchToPrivateChat(userId) {
                 this.currentChat = { type: 'private', userId: userId };
+                if (this.messageListener) {
+                    this.messageListener.off();
+                }
+                const sortedIds = [this.storage.currentUserId, userId].sort();
+                const chatKey = `${sortedIds[0]}_${sortedIds[1]}`;
+                this.currentRef = this.db.ref(`private_messages/${chatKey}`);
+                this.messageListener = this.currentRef.on('value', (snapshot) => {
+                    const data = snapshot.val() || {};
+                    const messages = Object.values(data).sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp));
+                    this.renderMessages(messages);
+                });
                 const user = this.storage.users[userId];
-                document.getElementById('chatTitle').innerHTML = `
-                    ${user.displayName || user.username}
-                    <span class="verified-badge">
-                        <i class="fas fa-check-circle"></i>
-                    </span>
-                `;
-                document.getElementById('chatSubtitle').textContent = user.profession || 'Professional Member';
-                document.getElementById('chatHeaderAvatar').innerHTML = user.avatar ? 
-                    `<img src="${user.avatar}" style="width: 100%; height: 100%; border-radius: 50%; object-fit: cover;">` :
-                    (user.displayName || user.username).charAt(0).toUpperCase();
-                this.loadMessages();
+                if (user) {
+                    document.getElementById('chatTitle').innerHTML = `
+                        ${user.displayName || user.username}
+                        <span class="verified-badge">
+                            <i class="fas fa-check-circle"></i>
+                        </span>
+                    `;
+                    document.getElementById('chatSubtitle').textContent = user.profession || 'Professional Member';
+                    document.getElementById('chatHeaderAvatar').innerHTML = user.avatar ? 
+                        `<img src="${user.avatar}" style="width: 100%; height: 100%; border-radius: 50%; object-fit: cover;">` :
+                        (user.displayName || user.username).charAt(0).toUpperCase();
+                }
+                document.querySelectorAll('.user-item').forEach(item => {
+                    item.classList.remove('active');
+                });
+                document.querySelector(`[data-user-id="${userId}"]`).classList.add('active');
             }
 
-            loadMessages() {
+            renderMessages(messages) {
                 const chatMessages = document.getElementById('chatMessages');
                 chatMessages.innerHTML = '';
 
-                let messages = [];
-                if (this.currentChat.type === 'global') {
-                    messages = this.storage.getGlobalMessages();
-                } else {
-                    messages = this.storage.getPrivateMessages(this.storage.currentUser.id, this.currentChat.userId);
-                }
+                const currentUserId = this.storage.currentUserId;
 
                 if (messages.length === 0) {
                     const emptyMsg = document.createElement('div');
@@ -1375,7 +1424,7 @@
                         const sender = this.storage.users[message.senderId];
                         if (sender) {
                             const messageElement = document.createElement('div');
-                            messageElement.className = `message ${message.senderId === this.storage.currentUser.id ? 'sent' : 'received'}`;
+                            messageElement.className = `message ${message.senderId === currentUserId ? 'sent' : 'received'}`;
                             messageElement.innerHTML = `
                                 <div class="message-sender">
                                     ${sender.displayName || sender.username}
@@ -1400,14 +1449,14 @@
                 
                 if (!content) return;
 
+                const currentUserId = this.storage.currentUserId;
                 if (this.currentChat.type === 'global') {
-                    this.storage.addMessage(this.storage.currentUser.id, content, true);
+                    this.storage.addMessage(currentUserId, content, true);
                 } else {
-                    this.storage.addMessage(this.storage.currentUser.id, content, false, this.currentChat.userId);
+                    this.storage.addMessage(currentUserId, content, false, this.currentChat.userId);
                 }
                 
                 input.value = '';
-                this.loadMessages();
             }
 
             handleAvatarUpload(file) {
@@ -1415,9 +1464,7 @@
                     const reader = new FileReader();
                     reader.onload = (e) => {
                         const avatarUrl = e.target.result;
-                        this.storage.updateUser(this.storage.currentUser.id, { avatar: avatarUrl });
-                        this.storage.currentUser.avatar = avatarUrl;
-                        this.storage.saveAllData();
+                        this.storage.updateUser(this.storage.currentUserId, { avatar: avatarUrl });
                         this.loadUserData();
                         this.loadUsers();
                     };
@@ -1439,14 +1486,17 @@
 
             openSettings() {
                 document.getElementById('settingsModal').style.display = 'flex';
-                document.getElementById('displayName').value = this.storage.currentUser.displayName || this.storage.currentUser.username;
+                const userId = this.storage.currentUserId;
+                const user = this.storage.users[userId];
+                if (!user) return;
+                document.getElementById('displayName').value = user.displayName || user.username;
                 
                 // Reset avatar preview
                 const avatarPreview = document.getElementById('avatarPreview');
-                if (this.storage.currentUser.avatar) {
-                    avatarPreview.innerHTML = `<img src="${this.storage.currentUser.avatar}" alt="Professional Avatar Preview">`;
+                if (user.avatar) {
+                    avatarPreview.innerHTML = `<img src="${user.avatar}" alt="Professional Avatar Preview">`;
                 } else {
-                    avatarPreview.innerHTML = `<span id="previewText">${(this.storage.currentUser.displayName || this.storage.currentUser.username).charAt(0).toUpperCase()}</span>`;
+                    avatarPreview.innerHTML = `<span id="previewText">${(user.displayName || user.username).charAt(0).toUpperCase()}</span>`;
                 }
             }
 
@@ -1458,16 +1508,24 @@
                 const displayName = document.getElementById('displayName').value.trim();
                 const avatarFile = document.getElementById('avatarChange').files[0];
                 
+                const updates = {};
                 if (displayName) {
-                    this.storage.updateUser(this.storage.currentUser.id, { displayName: displayName });
-                    this.storage.currentUser.displayName = displayName;
+                    updates.displayName = displayName;
                 }
                 
                 if (avatarFile) {
-                    this.handleAvatarUpload(avatarFile);
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        updates.avatar = e.target.result;
+                        this.storage.updateUser(this.storage.currentUserId, updates);
+                        this.loadUserData();
+                        this.loadUsers();
+                    };
+                    reader.readAsDataURL(avatarFile);
+                    return;
                 }
                 
-                this.storage.saveAllData();
+                this.storage.updateUser(this.storage.currentUserId, updates);
                 this.loadUserData();
                 this.loadUsers();
                 this.closeSettings();
@@ -1476,8 +1534,10 @@
             }
 
             handleLogout() {
-                this.storage.currentUser = null;
-                this.storage.saveAllData();
+                if (this.messageListener) {
+                    this.messageListener.off();
+                }
+                this.storage.currentUserId = null;
                 this.showAuth();
             }
         }
